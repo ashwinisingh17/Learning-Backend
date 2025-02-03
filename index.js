@@ -39,11 +39,8 @@ app.post("/signin", function(req, res) {
 
     if (foundUser) {
         const token = jwt.sign({
+            // only send user name
             username: username,
-            password: password,
-            firstname,
-            lastName,
-            courses: []
         }, JWT_SECRET) ;
 
         // foundUser.token = token;
@@ -59,29 +56,50 @@ app.post("/signin", function(req, res) {
 })
 
 app.get("/me", function(req, res) {
-    const token = req.headers.token // jwt
-    const decodedInformation = jwt.verify(token, JWT_SECRET);  // {username: "harkirat@gmail.com"}
-    const unAuthDecodedinfo = jwt.decode(token,);  // {username: "harkirat@gmail.com"}
-    const username = decodedInformation.username
-    let foundUser = null;
+    // const token = req.headers.token // jwt
+    // // use this to verify and to get payload
+    // const decodedInformation = jwt.verify(token, JWT_SECRET);  // {username: "harkirat@gmail.com"}
+    // // const unAuthDecodedinfo = jwt.decode(token);  // {username: "harkirat@gmail.com"}
+    // const username = decodedInformation.username
+    // let foundUser = null;
+    // foundUser = users.find(u => u.username === username);
+    // for (let i = 0; i < users.length; i++) {
+    //     if (users[i].username == username)  {
+    //         foundUser = users[i]
+    //     }
+    // }
 
-    for (let i = 0; i < users.length; i++) {
-        if (users[i].username == username)  {
-            foundUser = users[i]
-        }
-    }
+    // if (foundUser) {
+    //     res.json({
+    //         username: foundUser.username,
+    //         password: foundUser.password
+    //     })
+    // } else {
+    //     res.json({
+    //         message: "token invalid"
+    //     })
+    // }
+
+
+//     If jwt.verify fails (invalid/expired token), it will throw an exception → your server crashes.
+// Wrap it in try/catch:
+
+try {
+    const decodedInformation = jwt.verify(token, JWT_SECRET);
+    const username = decodedInformation.username;
+    const foundUser = users.find(u => u.username === username);
 
     if (foundUser) {
         res.json({
             username: foundUser.username,
             password: foundUser.password
-        })
+        });
     } else {
-        res.json({
-            message: "token invalid"
-        })
+        res.status(403).json({ message: "User not found" });
     }
-
+} catch (err) {
+    res.status(401).json({ message: "Invalid or expired token" });
+}
 
 })
 
